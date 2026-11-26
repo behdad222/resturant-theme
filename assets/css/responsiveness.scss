@@ -16,7 +16,8 @@
     justify-content: flex-start;
     gap: 8px;
     width: 100%;
-    overflow: visible;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .fn-search-btn {
@@ -189,7 +190,8 @@
 
   .fixed-nav-wrapper {
     gap: 6px;
-    overflow: visible;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .fn-search-btn {

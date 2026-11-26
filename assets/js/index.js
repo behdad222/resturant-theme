@@ -296,6 +296,21 @@ var $sitehead = $("#site-head");
           this.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         }
       });
+
+      // Enable smooth horizontal scrolling with mouse wheel over top categories bar
+      var fnItemsContainer = document.querySelector(".fn-items-container");
+      if (fnItemsContainer) {
+        fnItemsContainer.addEventListener("wheel", function (e) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.shiftKey) {
+            e.preventDefault();
+            var isRtl = document.dir === "rtl" || $("body").css("direction") === "rtl";
+            fnItemsContainer.scrollBy({
+              left: isRtl ? -e.deltaY : e.deltaY,
+              behavior: "auto"
+            });
+          }
+        }, { passive: false });
+      }
     }
 
     var ulLiIcon = getComputedStyle(document.documentElement).getPropertyValue('--ul-li-icon');
