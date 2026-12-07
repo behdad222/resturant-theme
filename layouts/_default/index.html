@@ -1,7 +1,6 @@
 {{ define "main" }}
 {{ $headless := .GetPage "./menu/category" }}
 {{ $sections := $headless.Resources.ByType "page" }}
-{{ $sections := cond .Site.BuildDrafts $sections (where $sections "Draft" "==" false) }}
 {{ $content := where (where $sections "Params.external" "==" nil) "Params.detailed_page_homepage_content" "ne" false }}
 {{ $content = where $content ".Title" "ne" "" }}
 {{ $translations := .Page.AllTranslations }}
@@ -66,7 +65,7 @@
 	<div id="site-languages" class="inner">
     <div class="lang-switcher-wrap">
     {{ range $translations }}
-      {{ $lang_title := or .Language.LanguageName (.Lang | strings.ToUpper) }}
+      {{ $lang_title := or .Language.Label (.Lang | strings.ToUpper) }}
       {{ if eq .Lang $.Lang }}
         {{ if $.Site.Params.show_current_lang }}
           <span class='btn-lang active'>{{ $lang_title }}</span>
