@@ -12,16 +12,14 @@ var $sitehead = $("#site-head");
 /* Globals jQuery, document */
 (function ($) {
   "use strict";
-  function srcTo(el, dur = 1000) {
-    $("html, body").animate(
-      {
-        scrollTop: el.offset().top,
-      },
-      dur,
-      function() {
-        window.location.hash = el.attr("id");
-      }
-    );
+  function srcTo(el) {
+    window.scrollTo({
+      top: el.offset().top,
+      behavior: "smooth"
+    });
+    if (el.attr("id") && history.replaceState) {
+      history.replaceState(null, "", "#" + el.attr("id"));
+    }
   }
   function srcToAnchorWithTitle(str) {
     var $el = $("#" + str);
@@ -176,6 +174,16 @@ var $sitehead = $("#site-head");
       filterMenu();
     }
 
+    // Helper: horizontally center an item inside the top nav bar without affecting page vertical scroll
+    function centerNavItem(el) {
+      var container = document.querySelector(".fn-items-container");
+      if (!container || !el) return;
+      var containerRect = container.getBoundingClientRect();
+      var elRect = el.getBoundingClientRect();
+      var delta = (elRect.left + elRect.width / 2) - (containerRect.left + containerRect.width / 2);
+      container.scrollBy({ left: delta, behavior: "smooth" });
+    }
+
     // Cover arrow button smooth scroll
     $("#header-arrow").on("click", function (e) {
       e.preventDefault();
@@ -187,7 +195,7 @@ var $sitehead = $("#site-head");
       }
       if ($target.length) {
         var offsetTop = $target.offset().top - 60;
-        $("html, body").stop().animate({ scrollTop: offsetTop }, 650);
+        window.scrollTo({ top: offsetTop, behavior: "smooth" });
       }
     });
 
@@ -201,7 +209,7 @@ var $sitehead = $("#site-head");
         if ($el.length) {
           e.preventDefault();
           var offsetTop = $el.offset().top - 60;
-          $("html, body").stop().animate({ scrollTop: offsetTop }, 650);
+          window.scrollTo({ top: offsetTop, behavior: "smooth" });
         }
       }
     });
@@ -227,9 +235,7 @@ var $sitehead = $("#site-head");
           if ($lastNav.length && !$lastNav.hasClass("active")) {
             $(".fn-item").removeClass("active");
             $lastNav.addClass("active");
-            if ($lastNav[0] && typeof $lastNav[0].scrollIntoView === "function") {
-              $lastNav[0].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }
+            centerNavItem($lastNav[0]);
           }
         } else {
           var activeIndex = null;
@@ -254,9 +260,7 @@ var $sitehead = $("#site-head");
             if ($activeItem.length && !$activeItem.hasClass("active")) {
               $(".fn-item").removeClass("active");
               $activeItem.addClass("active");
-              if ($activeItem[0] && typeof $activeItem[0].scrollIntoView === "function") {
-                $activeItem[0].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-              }
+              centerNavItem($activeItem[0]);
             }
           }
         }
@@ -272,7 +276,7 @@ var $sitehead = $("#site-head");
           e.preventDefault();
           $(".fn-item").removeClass("active");
           $btn.addClass("active");
-          $("html, body").stop().animate({ scrollTop: 0 }, 650);
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
 
@@ -283,24 +287,21 @@ var $sitehead = $("#site-head");
             e.preventDefault();
             $(".fn-item").removeClass("active");
             $btn.addClass("active");
-            if (this.scrollIntoView) {
-              this.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            }
+            centerNavItem(this);
             var offsetTop = $targetPost.offset().top - 60;
-            $("html, body").stop().animate({ scrollTop: offsetTop }, 500);
+            window.scrollTo({ top: offsetTop, behavior: "smooth" });
             return;
           }
         }
 
-        if (this.scrollIntoView) {
-          this.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        }
+        centerNavItem(this);
       });
 
       // Enable smooth horizontal scrolling with mouse wheel over top categories bar
       var fnItemsContainer = document.querySelector(".fn-items-container");
       if (fnItemsContainer) {
         fnItemsContainer.addEventListener("wheel", function (e) {
+          if (fnItemsContainer.scrollWidth <= fnItemsContainer.clientWidth) return;
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.shiftKey) {
             e.preventDefault();
             var isRtl = document.dir === "rtl" || $("body").css("direction") === "rtl";
@@ -402,6 +403,121 @@ var $sitehead = $("#site-head");
       resetSearch();
       $(this).trigger("blur");
     });
+
+    // Item Image Lightbox Modal
+    var lightboxModal = document.getElementById("item-lightbox-modal");
+    if (lightboxModal) {
+      var lbImg = document.getElementById("lightbox-item-img");
+      var lbTitle = document.getElementById("lightbox-item-title");
+      var lbSubtitle = document.getElementById("lightbox-item-subtitle");
+      var lbPrice = document.getElementById("lightbox-item-price");
+      var lbDesc = document.getElementById("lightbox-item-desc");
+      var lbBadges = document.getElementById("lightbox-item-badges");
+      var lbIngredients = document.getElementById("lightbox-item-ingredients");
+      var lbStage = lightboxModal.querySelector(".item-lightbox-stage");
+      var lbDragHandle = lightboxModal.querySelector(".item-lightbox-drag-handle");
+
+      function openItemLightbox(card) {
+        if (!card) return;
+        var img = card.querySelector(".menu-item-image");
+        if (!img) return;
+
+        var titleEl = card.querySelector(".menu-item-title");
+        var subtitleEl = card.querySelector(".menu-item-subtitle-en");
+        var priceEl = card.querySelector(".menu-item-price");
+        var descEl = card.querySelector(".menu-item-description");
+        var badgeEls = card.querySelectorAll(".menu-item-img-wrapper .badge-vegan, .menu-item-img-wrapper .badge-special-pill");
+        var ingredientEls = card.querySelectorAll(".ingredient-tag");
+
+        if (lbImg) {
+          lbImg.src = img.getAttribute("src") || "";
+          lbImg.alt = img.getAttribute("alt") || "";
+        }
+        if (lbTitle) lbTitle.textContent = titleEl ? titleEl.textContent.trim() : "";
+        if (lbSubtitle) {
+          var subText = subtitleEl ? subtitleEl.textContent.trim() : "";
+          lbSubtitle.textContent = subText;
+          lbSubtitle.style.display = subText ? "" : "none";
+        }
+        if (lbPrice) {
+          lbPrice.innerHTML = priceEl ? priceEl.innerHTML : "";
+          lbPrice.style.display = priceEl ? "" : "none";
+        }
+        if (lbDesc) lbDesc.textContent = descEl ? descEl.textContent.trim() : "";
+
+        if (lbBadges) {
+          lbBadges.innerHTML = "";
+          badgeEls.forEach(function (badge) {
+            lbBadges.appendChild(badge.cloneNode(true));
+          });
+        }
+
+        if (lbIngredients) {
+          lbIngredients.innerHTML = "";
+          ingredientEls.forEach(function (tag) {
+            lbIngredients.appendChild(tag.cloneNode(true));
+          });
+        }
+
+        if (typeof lightboxModal.showModal === "function") {
+          if (!lightboxModal.open) lightboxModal.showModal();
+        } else {
+          lightboxModal.setAttribute("open", "");
+        }
+        if (typeof lightboxModal.focus === "function") {
+          lightboxModal.focus({ preventScroll: true });
+        }
+      }
+
+      function closeItemLightbox() {
+        if (typeof lightboxModal.close === "function") {
+          if (lightboxModal.open) lightboxModal.close();
+        } else {
+          lightboxModal.removeAttribute("open");
+        }
+      }
+
+      $(document).on("click", ".menu-item-card.has-image", function (e) {
+        if (e.target.closest("a, button")) return;
+        e.preventDefault();
+        openItemLightbox(this);
+      });
+
+      $(document).on("keydown", ".menu-item-card.has-image", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openItemLightbox(this);
+        }
+      });
+
+      if (lbStage) {
+        lbStage.addEventListener("click", closeItemLightbox);
+      }
+
+      if (lbDragHandle) {
+        lbDragHandle.addEventListener("click", closeItemLightbox);
+      }
+
+      lightboxModal.addEventListener("click", function (e) {
+        var rect = lightboxModal.getBoundingClientRect();
+        var isInDialog =
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom;
+        if (!isInDialog) {
+          closeItemLightbox();
+        }
+      });
+
+      lightboxModal.addEventListener("wheel", function (e) {
+        if (lightboxModal.open) e.preventDefault();
+      }, { passive: false });
+
+      lightboxModal.addEventListener("touchmove", function (e) {
+        if (lightboxModal.open) e.preventDefault();
+      }, { passive: false });
+    }
   });
 
   $post.each(function () {

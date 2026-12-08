@@ -1,19 +1,40 @@
-<div class="menu-item-card{{ if or .Params.special .Params.Special }} is-special{{ end }}{{ if or .Params.over .Params.Over }} is-over{{ end }}"
+{{- $p := . -}}
+{{- $showPlaceholder := false -}}
+{{- $logoUrl := "" -}}
+{{- if reflect.IsMap . -}}
+  {{- $p = .Page -}}
+  {{- $showPlaceholder = .ShowPlaceholder | default false -}}
+  {{- $logoUrl = .LogoURL | default "" -}}
+{{- end -}}
+{{- with $p -}}
+<div class="menu-item-card{{ if .Params.Image }} has-image{{ else if $showPlaceholder }} has-placeholder{{ end }}{{ if or .Params.special .Params.Special }} is-special{{ end }}{{ if or .Params.over .Params.Over }} is-over{{ end }}"
 	data-name="{{ (or .Params.Name_fa .Title) | lower }}{{ with .Params.Name_en }} {{ . | lower }}{{ end }}"
 	data-category="{{ (or .Params.Category_id "") | lower }}"
 	data-desc="{{ (or .Params.Description_fa "") | lower }}{{ with .Params.Description_en }} {{ . | lower }}{{ end }}"
 	data-ingredients="{{ delimit (or .Params.Ingredients_fa slice) " " | lower }}{{ with .Params.Ingredients_en }} {{ delimit . " " | lower }}{{ end }}"
 	data-special="{{ if or .Params.special .Params.Special }}true{{ else }}false{{ end }}"
 	data-vegan="{{ if or .Params.vegan .Params.Vegan }}true{{ else }}false{{ end }}"
-	data-over="{{ if or .Params.over .Params.Over }}true{{ else }}false{{ end }}">
+	data-over="{{ if or .Params.over .Params.Over }}true{{ else }}false{{ end }}"{{ if .Params.Image }} role="button" tabindex="0" aria-label="{{ if in .Language "en" }}View details of {{ or .Params.Name_en .Params.Name_fa .Title }}{{ else if in .Language "ar" }}عرض تفاصيل {{ or .Params.Name_ar .Params.Name_fa .Title }}{{ else }}نمایش جزئیات {{ or .Params.Name_fa .Title }}{{ end }}"{{ end }}>
 	{{ if .Params.Image }}
 	<div class="menu-item-img-wrapper">
 		<img class="menu-item-image" src="{{ .Params.Image | relURL }}" alt="{{ or .Params.Name_fa .Title }}" loading="lazy" />
 		{{ if or .Params.vegan .Params.Vegan }}
-		<span class="badge-vegan">🌱 {{ if in $.Language "en" }}Vegan{{ else if in $.Language "ar" }}نباتي{{ else }}گیاهی{{ end }}</span>
+		<span class="badge-vegan">🌱 {{ if in .Language "en" }}Vegan{{ else if in .Language "ar" }}نباتي{{ else }}گیاهی{{ end }}</span>
 		{{ end }}
 		{{ if or .Params.special .Params.Special }}
-		<span class="badge-special-pill" title="{{ if in $.Language "en" }}Special{{ else if in $.Language "ar" }}مميّز{{ else }}ویژه{{ end }}"><i class="fa fa-star"></i> {{ if in $.Language "en" }}Special{{ else if in $.Language "ar" }}مميّز{{ else }}ویژه{{ end }}</span>
+		<span class="badge-special-pill" title="{{ if in .Language "en" }}Special{{ else if in .Language "ar" }}مميّز{{ else }}ویژه{{ end }}"><i class="fa fa-star"></i> {{ if in .Language "en" }}Special{{ else if in .Language "ar" }}مميّز{{ else }}ویژه{{ end }}</span>
+		{{ end }}
+	</div>
+	{{ else if $showPlaceholder }}
+	<div class="menu-item-img-wrapper menu-item-img-wrapper--placeholder" aria-hidden="true">
+		{{ with $logoUrl }}
+		<img class="menu-item-placeholder-logo" src="{{ . }}" alt="" loading="lazy" />
+		{{ end }}
+		{{ if or .Params.vegan .Params.Vegan }}
+		<span class="badge-vegan">🌱 {{ if in .Language "en" }}Vegan{{ else if in .Language "ar" }}نباتي{{ else }}گیاهی{{ end }}</span>
+		{{ end }}
+		{{ if or .Params.special .Params.Special }}
+		<span class="badge-special-pill" title="{{ if in .Language "en" }}Special{{ else if in .Language "ar" }}مميّز{{ else }}ویژه{{ end }}"><i class="fa fa-star"></i> {{ if in .Language "en" }}Special{{ else if in .Language "ar" }}مميّز{{ else }}ویژه{{ end }}</span>
 		{{ end }}
 	</div>
 	{{ end }}
@@ -22,29 +43,29 @@
 		<div class="menu-item-header">
 			<div class="menu-item-title-group">
 				<h3 class="menu-item-title">
-					{{ if in $.Language "en" }}
+					{{ if in .Language "en" }}
 						{{ or .Params.Name_en .Params.Name_fa .Title }}
-					{{ else if in $.Language "ar" }}
+					{{ else if in .Language "ar" }}
 						{{ or .Params.Name_ar .Params.Name_fa .Title }}
 					{{ else }}
 						{{ or .Params.Name_fa .Title }}
 					{{ end }}
 				</h3>
 				{{ if or .Params.special .Params.Special }}
-				<span class="badge-special-mini" title="{{ if in $.Language "en" }}Chef's Special{{ else if in $.Language "ar" }}مميّز{{ else }}پیشنهاد ویژه{{ end }}"><i class="fa fa-star"></i></span>
+				<span class="badge-special-mini" title="{{ if in .Language "en" }}Chef's Special{{ else if in .Language "ar" }}مميّز{{ else }}پیشنهاد ویژه{{ end }}"><i class="fa fa-star"></i></span>
 				{{ end }}
 			</div>
 
 			{{ if or .Params.over .Params.Over }}
 			<div class="menu-item-price is-over">
-				<span class="price-val-over">{{ if in $.Language "en" }}Service Ended{{ else if in $.Language "ar" }}انتهاء الخدمة{{ else }}پایان سرویس{{ end }}</span>
+				<span class="price-val-over">{{ if in .Language "en" }}Service Ended{{ else if in .Language "ar" }}انتهاء الخدمة{{ else }}پایان سرویس{{ end }}</span>
 			</div>
 			{{ else if .Params.Price }}
 			<div class="menu-item-price">
-				{{ if in $.Language "en" }}
+				{{ if in .Language "en" }}
 					<span class="price-val">{{ lang.FormatNumberCustom 0 .Params.Price "- . ," }}</span>
 					<span class="price-unit">Toman</span>
-				{{ else if in $.Language "ar" }}
+				{{ else if in .Language "ar" }}
 					<span class="price-val">{{ lang.FormatNumberCustom 0 .Params.Price "- . ," }}</span>
 					<span class="price-unit">تمن</span>
 				{{ else }}
@@ -54,16 +75,16 @@
 			{{ end }}
 		</div>
 
-		{{ if not (in $.Language "en") }}
+		{{ if not (in .Language "en") }}
 			{{ with .Params.Name_en }}
 			<span class="menu-item-subtitle-en" dir="ltr">{{ . }}</span>
 			{{ end }}
 		{{ end }}
 
 		{{ $desc := "" }}
-		{{ if in $.Language "en" }}
+		{{ if in .Language "en" }}
 			{{ $desc = or .Params.Description_en .Params.Description_fa }}
-		{{ else if in $.Language "ar" }}
+		{{ else if in .Language "ar" }}
 			{{ $desc = or .Params.Description_ar .Params.Description_fa }}
 		{{ else }}
 			{{ $desc = .Params.Description_fa }}
@@ -73,9 +94,9 @@
 		{{ end }}
 
 		{{ $ingredients := slice }}
-		{{ if in $.Language "en" }}
+		{{ if in .Language "en" }}
 			{{ $ingredients = .Params.Ingredients_en }}
-		{{ else if in $.Language "ar" }}
+		{{ else if in .Language "ar" }}
 			{{ $ingredients = .Params.Ingredients_ar }}
 		{{ else }}
 			{{ $ingredients = .Params.Ingredients_fa }}
@@ -92,3 +113,4 @@
 		{{ end }}
 	</div>
 </div>
+{{- end -}}

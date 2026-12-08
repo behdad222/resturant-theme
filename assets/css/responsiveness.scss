@@ -356,16 +356,57 @@
   /* Single-column food cards on phones */
   .menu-items-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
     margin-top: 18px;
+  }
+
+  .menu-item-img-wrapper--placeholder {
+    display: none;
   }
 
   .menu-item-card {
     border-radius: 18px;
+
+    &.has-image {
+      flex-direction: row;
+      align-items: stretch;
+
+      .menu-item-img-wrapper {
+        width: 118px;
+        min-width: 118px;
+        aspect-ratio: 1 / 1;
+        padding: 10px 10px 12px 10px;
+        border-bottom: none;
+        border-inline-end: 1px solid rgba(196, 148, 76, 0.14);
+
+        &::after {
+          bottom: 6px;
+          width: 64%;
+          height: 10px;
+        }
+      }
+
+      .badge-special-pill {
+        display: none;
+      }
+
+      .badge-vegan {
+        top: 6px;
+        right: 6px;
+        font-size: 0.95rem;
+        padding: 2px 6px;
+      }
+
+      .menu-item-info {
+        min-width: 0;
+        padding: 12px 14px;
+        justify-content: center;
+      }
+    }
   }
 
-  .menu-item-img-wrapper {
-    aspect-ratio: 16 / 10;
+  .post-holder.dark .menu-item-card.has-image .menu-item-img-wrapper {
+    border-inline-end-color: rgba(196, 148, 76, 0.18);
   }
 
   .menu-item-info {
@@ -373,11 +414,11 @@
   }
 
   .menu-item-title {
-    font-size: 1.75rem;
+    font-size: 1.65rem;
   }
 
   .menu-item-price {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
   }
 
   .menu-item-description {
@@ -420,4 +461,53 @@
     padding: 2rem 1rem;
     padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* Mobile bottom-sheet layout for item image lightbox */
+@media only screen and (max-width: 600px) {
+  .item-lightbox-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 26px 26px 0 0;
+
+    &[open] .item-lightbox-container {
+      animation: lightboxSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  .item-lightbox-container {
+    border-radius: 26px 26px 0 0;
+    border-bottom: none;
+  }
+
+  .item-lightbox-drag-handle {
+    display: block;
+  }
+
+  .item-lightbox-stage {
+    max-height: 280px;
+    padding: 16px 24px 24px 24px;
+  }
+
+  .item-lightbox-body {
+    padding: 16px 20px calc(22px + env(safe-area-inset-bottom, 0px)) 20px;
+  }
+
+  .item-lightbox-title {
+    font-size: 1.85rem;
+  }
+
+  .item-lightbox-price {
+    font-size: 1.65rem;
+  }
+}
+
+@keyframes lightboxSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
