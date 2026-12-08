@@ -82,7 +82,7 @@
             <div class="hero-badge-wrap">
                 <span class="hero-badge"><span class="hero-badge-star">✦</span> {{ if in $.Language "en" }}Boutique Hotel & Café Restaurant{{ else if in $.Language "ar" }}فندق بوتيك ومقهى ومطعم{{ else }}بوتیک هتل و کافه رستوران{{ end }} <span class="hero-badge-star">✦</span></span>
             </div>
-	    {{ with resources.Get .Params.header_logo }}<img id="blog-logo" alt="هیران" src="{{ .RelPermalink }}" />{{ end }}
+	    {{ with resources.Get .Params.header_logo }}<img id="blog-logo" alt="خانه هیران" src="{{ .RelPermalink }}" />{{ end }}
 
             {{ if .Site.Params.title_guard }}<div class="title-and-description-guard">{{ end }}
               {{ with .Params.header_headline }}<h1 class="blog-title visually-hidden">{{ . | safeHTML }}</h1>{{ end }}
